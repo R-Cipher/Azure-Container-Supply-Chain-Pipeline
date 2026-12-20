@@ -124,25 +124,19 @@ jobs:
       - name: Authenticate Docker to Staging ACR
         run: az acr login --name ${{ secrets.STAGING_ACR_NAME }}
  
-      - name: Install Trivy
-        run: |
-          wget -qO- https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo apt-key add -
-          echo "deb https://aquasecurity.github.io/trivy-repo/deb generic main" | sudo tee /etc/apt/sources.list.d/trivy.list
-          sudo apt-get update && sudo apt-get install -y trivy
- 
       - name: Generate SBOM (CycloneDX format)
-        run: |
-          trivy image \
-            --format cyclonedx \
-            --output sbom-cyclonedx.json \
-            ${{ secrets.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ secrets.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          format: cyclonedx
+          output: sbom-cyclonedx.json
  
       - name: Generate SBOM (SPDX format)
-        run: |
-          trivy image \
-            --format spdx-json \
-            --output sbom-spdx.json \
-            ${{ secrets.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ secrets.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          format: spdx-json
+          output: sbom-spdx.json
  
       - name: Upload SBOMs
         uses: actions/upload-artifact@v4
