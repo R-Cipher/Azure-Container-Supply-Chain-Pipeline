@@ -28,9 +28,18 @@ resource "azuread_application" "staging" {
 }
 
 resource "azuread_service_principal" "staging" {
-  client_id                    = azuread_application.staging.client_id
+  client_id        = azuread_application.staging.client_id
   app_role_assignment_required = false
   owners                       = [data.azuread_client_config.current.object_id]
+}
+
+resource "azuread_application_federated_identity_credential" "staging" {
+  application_id = azuread_application.staging.id
+  display_name   = "github-actions-staging"
+  description    = "GitHub Actions OIDC for staging"
+  audiences      = ["api://AzureADTokenExchange"]
+  issuer         = "https://token.actions.githubusercontent.com"
+  subject        = "repo:${var.github_repository}:environment:staging"
 }
 
 resource "azuread_service_principal_password" "staging" {
@@ -57,9 +66,18 @@ resource "azuread_application" "prod" {
 }
 
 resource "azuread_service_principal" "prod" {
-  client_id                    = azuread_application.prod.client_id
+  client_id        = azuread_application.prod.client_id
   app_role_assignment_required = false
   owners                       = [data.azuread_client_config.current.object_id]
+}
+
+resource "azuread_application_federated_identity_credential" "prod" {
+  application_id = azuread_application.prod.id
+  display_name   = "github-actions-production"
+  description    = "GitHub Actions OIDC for production"
+  audiences      = ["api://AzureADTokenExchange"]
+  issuer         = "https://token.actions.githubusercontent.com"
+  subject        = "repo:${var.github_repository}:environment:production"
 }
 
 resource "azuread_service_principal_password" "prod" {
