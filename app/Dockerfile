@@ -10,7 +10,7 @@ LABEL org.opencontainers.image.description="Container pipeline demo application"
 WORKDIR /app
  
 # Install dependencies as a separate layer for cache efficiency
-COPY requirements.txt .
+COPY app/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
  
 # Copy application code
