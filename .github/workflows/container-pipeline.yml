@@ -166,16 +166,15 @@ jobs:
           PROD_ACR_NAME: ${{ secrets.PROD_ACR_NAME }}
           STAGING_ACR_NAME: ${{ secrets.STAGING_ACR_NAME }}
         run: |
-          SOURCE_TOKEN=$(az acr login \
+          SOURCE_REGISTRY_ID=$(az acr show \
             --name "$STAGING_ACR_NAME" \
-            --expose-token \
             --output tsv \
-            --query accessToken)
+            --query id)
 
           az acr import \
             --name "$PROD_ACR_NAME" \
-            --source "$STAGING_ACR_NAME.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}" \
-            --password "$SOURCE_TOKEN" \
+            --source "${{ env.IMAGE_NAME }}:${{ github.sha }}" \
+            --registry "$SOURCE_REGISTRY_ID" \
             --image ${{ env.IMAGE_NAME }}:${{ github.sha }} \
             --image ${{ env.IMAGE_NAME }}:latest \
             --force

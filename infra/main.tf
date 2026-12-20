@@ -101,9 +101,9 @@ resource "azurerm_role_assignment" "prod_import" {
   principal_id         = azuread_service_principal.prod.object_id
 }
 
-# Prod SP needs AcrPull on staging so az acr import can read from it
-resource "azurerm_role_assignment" "prod_staging_pull" {
+# Prod SP needs import and read access on staging for az acr import
+resource "azurerm_role_assignment" "prod_staging_import" {
   scope                = azurerm_container_registry.staging.id
-  role_definition_name = "AcrPull"
+  role_definition_name = "Container Registry Data Importer and Data Reader"
   principal_id         = azuread_service_principal.prod.object_id
 }
