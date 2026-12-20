@@ -162,10 +162,20 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
  
       - name: Promote image to production ACR
+        env:
+          PROD_ACR_NAME: ${{ secrets.PROD_ACR_NAME }}
+          STAGING_ACR_NAME: ${{ secrets.STAGING_ACR_NAME }}
         run: |
+          SOURCE_TOKEN=$(az acr login \
+            --name "$STAGING_ACR_NAME" \
+            --expose-token \
+            --output tsv \
+            --query accessToken)
+
           az acr import \
-            --name ${{ secrets.PROD_ACR_NAME }} \
-            --source ${{ secrets.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }} \
+            --name "$PROD_ACR_NAME" \
+            --source "$STAGING_ACR_NAME.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}" \
+            --password "$SOURCE_TOKEN" \
             --image ${{ env.IMAGE_NAME }}:${{ github.sha }} \
             --image ${{ env.IMAGE_NAME }}:latest \
             --force
