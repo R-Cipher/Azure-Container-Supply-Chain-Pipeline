@@ -3,6 +3,19 @@ variable "yourname" {
   type        = string
 }
 
+variable "github_repository" {
+  description = "GitHub repository in OWNER/REPOSITORY format."
+  type        = string
+}
+
+variable "github_organization_id" {
+  type = string
+}
+
+variable "github_repository_id" {
+  type = string
+}
+
 variable "location" {
   type    = string
   default = "eastus"

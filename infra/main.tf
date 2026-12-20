@@ -1,3 +1,7 @@
+locals {
+  github_oidc_subject_prefix = "repo:${replace(var.github_repository, "/", "@${var.github_organization_id}/")}@${var.github_repository_id}"
+}
+
 resource "azurerm_resource_group" "main" {
   name     = "rg-container-pipeline-${var.yourname}"
   location = var.location
@@ -33,6 +37,15 @@ resource "azuread_service_principal" "staging" {
   owners                       = [data.azuread_client_config.current.object_id]
 }
 
+resource "azuread_application_federated_identity_credential" "staging" {
+  application_id = azuread_application.staging.id
+  display_name   = "github-actions-staging"
+  description    = "GitHub Actions OIDC for staging"
+  audiences      = ["api://AzureADTokenExchange"]
+  issuer         = "https://token.actions.githubusercontent.com"
+  subject        = "${local.github_oidc_subject_prefix}:environment:staging"
+}
+
 resource "azuread_service_principal_password" "staging" {
   service_principal_id = azuread_service_principal.staging.object_id
   rotate_when_changed  = { rotation_id = "v1" }
@@ -60,6 +73,15 @@ resource "azuread_service_principal" "prod" {
   client_id                    = azuread_application.prod.client_id
   app_role_assignment_required = false
   owners                       = [data.azuread_client_config.current.object_id]
+}
+
+resource "azuread_application_federated_identity_credential" "prod" {
+  application_id = azuread_application.prod.id
+  display_name   = "github-actions-production"
+  description    = "GitHub Actions OIDC for production"
+  audiences      = ["api://AzureADTokenExchange"]
+  issuer         = "https://token.actions.githubusercontent.com"
+  subject        = "${local.github_oidc_subject_prefix}:environment:production"
 }
 
 resource "azuread_service_principal_password" "prod" {
