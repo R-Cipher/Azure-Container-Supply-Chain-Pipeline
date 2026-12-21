@@ -11,7 +11,7 @@
 
 **Author:** Romy Francis ([@R-Cipher](https://github.com/R-Cipher))
 
-🎥 **Walkthrough video:** _[Loom link goes here]_
+🎥 **Walkthrough video:** [Trivy and Terraform Secure Image Promotion](https://www.loom.com/share/5d8d4f1e98bb44a2abe4bcdb98dc7a69)
 
 ---
 
