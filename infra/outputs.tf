@@ -7,23 +7,11 @@ output "prod_acr_name" {
 }
 
 output "staging_client_id" {
-  value     = azuread_application.staging.client_id
-  sensitive = true
-}
-
-output "staging_client_secret" {
-  value     = azuread_service_principal_password.staging.value
-  sensitive = true
+  value = azuread_application.staging.client_id
 }
 
 output "prod_client_id" {
-  value     = azuread_application.prod.client_id
-  sensitive = true
-}
-
-output "prod_client_secret" {
-  value     = azuread_service_principal_password.prod.value
-  sensitive = true
+  value = azuread_application.prod.client_id
 }
 
 output "tenant_id" {

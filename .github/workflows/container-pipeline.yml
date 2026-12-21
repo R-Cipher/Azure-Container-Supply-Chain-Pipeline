@@ -35,17 +35,17 @@ jobs:
       - name: Login to Staging ACR
         uses: azure/login@v2
         with:
-          client-id:       ${{ secrets.STAGING_CLIENT_ID }}
-          tenant-id:       ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          client-id:       ${{ vars.STAGING_CLIENT_ID }}
+          tenant-id:       ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
  
       - name: Authenticate Docker to Staging ACR
-        run: az acr login --name ${{ secrets.STAGING_ACR_NAME }}
+        run: az acr login --name ${{ vars.STAGING_ACR_NAME }}
  
       - name: Generate image metadata
         id: meta
         run: |
-          echo "tags=${{ secrets.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}" >> $GITHUB_OUTPUT
+          echo "tags=${{ vars.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}" >> $GITHUB_OUTPUT
  
       - name: Build and push to staging
         id: build
@@ -55,8 +55,8 @@ jobs:
           file: ./app/Dockerfile
           push: true
           tags: |
-            ${{ secrets.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
-            ${{ secrets.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:staging-latest
+            ${{ vars.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
+            ${{ vars.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:staging-latest
           labels: |
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.created=${{ github.event.repository.updated_at }}
@@ -73,17 +73,17 @@ jobs:
       - name: Login to Staging ACR
         uses: azure/login@v2
         with:
-          client-id:       ${{ secrets.STAGING_CLIENT_ID }}
-          tenant-id:       ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          client-id:       ${{ vars.STAGING_CLIENT_ID }}
+          tenant-id:       ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
  
       - name: Authenticate Docker to Staging ACR
-        run: az acr login --name ${{ secrets.STAGING_ACR_NAME }}
+        run: az acr login --name ${{ vars.STAGING_ACR_NAME }}
  
       - name: Run Trivy vulnerability scan
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: ${{ secrets.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          image-ref: ${{ vars.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
           format: table
           exit-code: '1'
           ignore-unfixed: true
@@ -94,7 +94,7 @@ jobs:
         if: always()
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: ${{ secrets.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          image-ref: ${{ vars.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
           format: json
           output: trivy-results.json
           ignore-unfixed: true
@@ -117,24 +117,24 @@ jobs:
       - name: Login to Staging ACR
         uses: azure/login@v2
         with:
-          client-id:       ${{ secrets.STAGING_CLIENT_ID }}
-          tenant-id:       ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          client-id:       ${{ vars.STAGING_CLIENT_ID }}
+          tenant-id:       ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
  
       - name: Authenticate Docker to Staging ACR
-        run: az acr login --name ${{ secrets.STAGING_ACR_NAME }}
+        run: az acr login --name ${{ vars.STAGING_ACR_NAME }}
  
       - name: Generate SBOM (CycloneDX format)
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: ${{ secrets.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          image-ref: ${{ vars.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
           format: cyclonedx
           output: sbom-cyclonedx.json
  
       - name: Generate SBOM (SPDX format)
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: ${{ secrets.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          image-ref: ${{ vars.STAGING_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
           format: spdx-json
           output: sbom-spdx.json
  
@@ -157,14 +157,14 @@ jobs:
       - name: Login to Production ACR
         uses: azure/login@v2
         with:
-          client-id:       ${{ secrets.PROD_CLIENT_ID }}
-          tenant-id:       ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          client-id:       ${{ vars.PROD_CLIENT_ID }}
+          tenant-id:       ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
  
       - name: Promote image to production ACR
         env:
-          PROD_ACR_NAME: ${{ secrets.PROD_ACR_NAME }}
-          STAGING_ACR_NAME: ${{ secrets.STAGING_ACR_NAME }}
+          PROD_ACR_NAME: ${{ vars.PROD_ACR_NAME }}
+          STAGING_ACR_NAME: ${{ vars.STAGING_ACR_NAME }}
         run: |
           SOURCE_REGISTRY_ID=$(az acr show \
             --name "$STAGING_ACR_NAME" \
@@ -183,7 +183,7 @@ jobs:
         run: |
           echo "Image promoted to production:"
           az acr repository show-tags \
-            --name ${{ secrets.PROD_ACR_NAME }} \
+            --name ${{ vars.PROD_ACR_NAME }} \
             --repository ${{ env.IMAGE_NAME }} \
             --output table
           
